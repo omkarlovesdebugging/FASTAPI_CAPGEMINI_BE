@@ -112,7 +112,7 @@ app = FastAPI(
 # For production, replace "*" with the actual frontend URL.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://fastapi-capgemini-be.onrender.com/"],
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
