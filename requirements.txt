@@ -1,4 +1,5 @@
 fastapi
-uvicorn[standard]
-openai
+uvicorn
 python-dotenv
+pymysql
+pydantic
