@@ -3,3 +3,11 @@ uvicorn
 python-dotenv
 pymysql
 pydantic
+
+gunicorn
+python-multipart
+PyMuPDF
+python-docx==1.2.0
+sentence-transformers
+numpy
+openai
