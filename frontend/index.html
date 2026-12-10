@@ -1,65 +1,423 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Employee Management</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Employee Management and RAG Assistant</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <header>
+
+<header>
     <div>
-      <h1>Employee Management</h1>
-      <p>FastAPI + SQLite dashboard</p>
+        <h1>Employee Management</h1>
+        <p>FastAPI + Employee Database + RAG Assistant</p>
     </div>
-    <span id="apiStatus" class="status">Checking API...</span>
-  </header>
 
-  <main>
+    <span id="apiStatus" class="status">
+        Checking API...
+    </span>
+</header>
+
+<main>
+
+    <!-- Employee Summary -->
+
     <section class="cards" id="summaryCards">
-      <article><span>Total employees</span><strong id="totalEmployees">0</strong></article>
-      <article><span>Active employees</span><strong id="activeEmployees">0</strong></article>
-      <article><span>Total payroll</span><strong id="totalPayroll">₹0</strong></article>
-      <article><span>Average salary</span><strong id="averageSalary">₹0</strong></article>
+        <article>
+            <span>Total employees</span>
+            <strong id="totalEmployees">0</strong>
+        </article>
+
+        <article>
+            <span>Active employees</span>
+            <strong id="activeEmployees">0</strong>
+        </article>
+
+        <article>
+            <span>Total payroll</span>
+            <strong id="totalPayroll">₹0</strong>
+        </article>
+
+        <article>
+            <span>Average salary</span>
+            <strong id="averageSalary">₹0</strong>
+        </article>
     </section>
 
-    <section class="panel">
-      <div class="panel-heading">
-        <h2 id="formTitle">Add employee</h2>
-        <button id="cancelEditBtn" type="button" class="secondary hidden">Cancel edit</button>
-      </div>
-      <form id="employeeForm">
-        <label>Employee ID<input id="empId" required placeholder="EMP001"></label>
-        <label>Name<input id="name" required placeholder="Employee name"></label>
-        <label>Role<input id="role" required placeholder="Software Engineer"></label>
-        <label>Department<input id="department" required placeholder="Engineering"></label>
-        <label>Salary<input id="salary" type="number" min="0" step="0.01" required placeholder="75000"></label>
-        <label class="checkbox"><input id="isActive" type="checkbox" checked> Active</label>
-        <button type="submit" class="primary">Save employee</button>
-      </form>
-      <p id="formMessage" class="message" aria-live="polite"></p>
-    </section>
+    <!-- Employee Form -->
 
     <section class="panel">
-      <div class="toolbar">
-        <h2>Employees</h2>
-        <div class="filters">
-          <input id="searchInput" type="search" placeholder="Search by name">
-          <input id="departmentFilter" placeholder="Department">
-          <button id="searchBtn" type="button" class="secondary">Search</button>
-          <button id="resetBtn" type="button" class="secondary">Reset</button>
+        <div class="panel-heading">
+            <h2 id="formTitle">Add employee</h2>
+
+            <button
+                id="cancelEditBtn"
+                type="button"
+                class="secondary hidden"
+            >
+                Cancel edit
+            </button>
         </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Department</th><th>Salary</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="employeeRows"></tbody>
-        </table>
-      </div>
-      <p id="tableMessage" class="message" aria-live="polite"></p>
-    </section>
-  </main>
 
-  <script src="script.js"></script>
+        <form id="employeeForm">
+
+            <label>
+                Employee ID
+
+                <input
+                    id="empId"
+                    required
+                    placeholder="EMP001"
+                >
+            </label>
+
+            <label>
+                Name
+
+                <input
+                    id="name"
+                    required
+                    placeholder="Employee name"
+                >
+            </label>
+
+            <label>
+                Role
+
+                <input
+                    id="role"
+                    required
+                    placeholder="Software Engineer"
+                >
+            </label>
+
+            <label>
+                Department
+
+                <input
+                    id="department"
+                    required
+                    placeholder="Engineering"
+                >
+            </label>
+
+            <label>
+                Salary
+
+                <input
+                    id="salary"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    placeholder="75000"
+                >
+            </label>
+
+            <label class="checkbox">
+                <input
+                    id="isActive"
+                    type="checkbox"
+                    checked
+                >
+
+                Active
+            </label>
+
+            <button type="submit" class="primary">
+                Save employee
+            </button>
+
+        </form>
+
+        <p
+            id="formMessage"
+            class="message"
+            aria-live="polite"
+        ></p>
+    </section>
+
+    <!-- Employee Table -->
+
+    <section class="panel">
+
+        <div class="toolbar">
+            <h2>Employees</h2>
+
+            <div class="filters">
+
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Search by name"
+                >
+
+                <input
+                    id="departmentFilter"
+                    placeholder="Department"
+                >
+
+                <button
+                    id="searchBtn"
+                    type="button"
+                    class="secondary"
+                >
+                    Search
+                </button>
+
+                <button
+                    id="resetBtn"
+                    type="button"
+                    class="secondary"
+                >
+                    Reset
+                </button>
+
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="employeeRows"></tbody>
+            </table>
+        </div>
+
+        <p
+            id="tableMessage"
+            class="message"
+            aria-live="polite"
+        ></p>
+    </section>
+
+    <!-- RAG Section Heading -->
+
+    <div class="section-title">
+        <div>
+            <h2>Document RAG Assistant</h2>
+
+            <p>
+                Upload PDF, DOCX, TXT, or Markdown documents and ask
+                questions using their content.
+            </p>
+        </div>
+    </div>
+
+    <div class="rag-grid">
+
+        <!-- Document Upload -->
+
+        <section class="panel rag-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Upload Document</h2>
+
+                    <p class="panel-description">
+                        Accepted formats: PDF, DOCX, TXT and MD
+                    </p>
+                </div>
+            </div>
+
+            <div class="upload-area">
+
+    <input
+        id="documentFile"
+        type="file"
+        accept=".pdf,.docx,.txt,.md"
+    >
+
+    <div class="upload-buttons">
+
+        <button
+            id="prepareEmployeeDataBtn"
+            type="button"
+            class="secondary"
+        >
+            Prepare Employee Data
+        </button>
+
+        <button
+            id="uploadBtn"
+            type="button"
+            class="primary"
+        >
+            Upload Document
+        </button>
+
+    </div>
+
+</div>
+
+            <p
+                id="uploadMessage"
+                class="message"
+                aria-live="polite"
+            ></p>
+        </section>
+
+        <!-- Ask Documents -->
+
+        <section class="panel rag-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Ask Documents</h2>
+
+                    <p class="panel-description">
+                        The response will only use uploaded document content.
+                    </p>
+                </div>
+            </div>
+
+            <label for="documentSelect">
+                Search inside
+            </label>
+
+            <select id="documentSelect">
+                <option value="">
+                    All uploaded documents
+                </option>
+            </select>
+
+            <label
+                for="questionInput"
+                class="question-label"
+            >
+                Question
+            </label>
+
+            <textarea
+                id="questionInput"
+                rows="5"
+                placeholder="Example: What is the employee leave policy?"
+            ></textarea>
+
+            <div class="ask-actions">
+
+                <label>
+                    Number of sources
+
+                    <select id="topK">
+                        <option value="3">3</option>
+                        <option value="5" selected>5</option>
+                        <option value="8">8</option>
+                        <option value="10">10</option>
+                    </select>
+                </label>
+
+                <button
+                    id="askBtn"
+                    type="button"
+                    class="primary"
+                >
+                    Ask Question
+                </button>
+
+            </div>
+
+            <p
+                id="askMessage"
+                class="message"
+                aria-live="polite"
+            ></p>
+        </section>
+
+    </div>
+
+    <!-- RAG Answer -->
+
+    <section
+        id="answerPanel"
+        class="panel hidden"
+    >
+        <div class="panel-heading">
+            <h2>Answer</h2>
+        </div>
+
+        <div
+            id="answerBox"
+            class="answer-box"
+        ></div>
+    </section>
+
+    <!-- Uploaded Documents -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Uploaded Documents</h2>
+
+                <p class="panel-description">
+                    Documents currently available to the RAG assistant.
+                </p>
+            </div>
+
+            <button
+                id="refreshDocumentsBtn"
+                type="button"
+                class="secondary"
+            >
+                Refresh
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Type</th>
+                        <th>Characters</th>
+                        <th>Chunks</th>
+                        <th>Uploaded</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="documentRows">
+                    <tr>
+                        <td colspan="6">
+                            Loading documents...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p
+            id="documentMessage"
+            class="message"
+            aria-live="polite"
+        ></p>
+    </section>
+
+</main>
+
+<!-- Employee functionality -->
+<script src="script.js"></script>
+
+<!-- RAG functionality -->
+<script src="upload.js"></script>
+<script src="ask.js"></script>
+
 </body>
 </html>
